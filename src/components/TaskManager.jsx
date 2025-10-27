@@ -1,0 +1,83 @@
+import React, { useState } from 'react'
+import Button from './Button'
+import useLocalStorage from '../hooks/useLocalStorage'
+
+const TaskManager = () => {
+  const [tasks, setTasks] = useLocalStorage('tasks', [])
+  const [newTaskText, setNewTaskText] = useState('')
+  const [filter, setFilter] = useState('all')
+
+  const addTask = (text) => {
+    if (!text.trim()) return
+    setTasks(prev => [
+      ...prev,
+      { id: Date.now(), text, completed: false, createdAt: new Date().toISOString() }
+    ])
+  }
+
+  const toggleTask = (id) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t))
+  }
+
+  const deleteTask = (id) => {
+    setTasks(prev => prev.filter(t => t.id !== id))
+  }
+
+  const filtered = tasks.filter(t => {
+    if (filter === 'active') return !t.completed
+    if (filter === 'completed') return t.completed
+    return true
+  })
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    addTask(newTaskText)
+    setNewTaskText('')
+  }
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h2 className="text-2xl font-bold mb-6">Task Manager</h2>
+      <form onSubmit={handleSubmit} className="mb-6">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={newTaskText}
+            onChange={e => setNewTaskText(e.target.value)}
+            placeholder="Add a new task..."
+            className="flex-grow px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"
+          />
+          <Button type="submit" variant="primary">Add Task</Button>
+        </div>
+      </form>
+
+      <div className="flex gap-2 mb-4">
+        <Button variant={filter === 'all' ? 'primary' : 'secondary'} size="sm" onClick={() => setFilter('all')}>All</Button>
+        <Button variant={filter === 'active' ? 'primary' : 'secondary'} size="sm" onClick={() => setFilter('active')}>Active</Button>
+        <Button variant={filter === 'completed' ? 'primary' : 'secondary'} size="sm" onClick={() => setFilter('completed')}>Completed</Button>
+      </div>
+
+      <ul className="space-y-2">
+        {filtered.length === 0 ? (
+          <li className="text-gray-500 dark:text-gray-400 text-center py-4">No tasks found</li>
+        ) : (
+          filtered.map(task => (
+            <li key={task.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 dark:border-gray-700">
+              <div className="flex items-center gap-3">
+                <input type="checkbox" checked={task.completed} onChange={() => toggleTask(task.id)} className="h-5 w-5 text-blue-600 rounded focus:ring-blue-500"/>
+                <span className={task.completed ? 'line-through text-gray-500 dark:text-gray-400' : ''}>{task.text}</span>
+              </div>
+              <Button variant="danger" size="sm" onClick={() => deleteTask(task.id)}>Delete</Button>
+            </li>
+          ))
+        )}
+      </ul>
+
+      <div className="mt-6 text-sm text-gray-500 dark:text-gray-400">
+        <p>{tasks.filter(t => !t.completed).length} tasks remaining</p>
+      </div>
+    </div>
+  )
+}
+
+export default TaskManager
