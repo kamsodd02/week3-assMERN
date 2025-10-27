@@ -35,6 +35,5 @@ A starter Vite + React + Tailwind project that includes:
 - `ThemeContext` manages the app theme and toggles the `dark` class on `<html>` for Tailwind dark mode.
 - Modify components in `src/components/` to customize styling and behavior.
 
-Have fun! If you want, I can also:
-- Initialize a Git repo and push to GitHub for you
-- Deploy directly to Vercel and share the link
+-Netlify link
+ week3-ass-mern.netlify.app
